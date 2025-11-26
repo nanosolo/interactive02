@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Oczyesa Interactive</title>
+  <link href="https://vjs.zencdn.net/8.10.0/video-js.css" rel="stylesheet" />
+  <script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
+  <style>
+    body {
+      background: #ffffff;
+      color: #222;
+      font-family: sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+    .video-js {
+      max-width: 900px;
+      margin: auto;
+    }
+    .vjs-default-skin {
+      --vjs-theme-color: #00b0bc;
+    }
+    .chapter-menu {
+      max-width: 900px;
+      margin: 20px auto;
+      text-align: left;
+      background: #ffffff;
+      padding: 15px;
+      border-radius: 8px;
+    }
+    .chapter-menu ul {
+      list-style: none;
+      padding-left: 0;
+      margin: 0;
+    }
+    .chapter-menu li {
+      margin: 6px 0;
+    }
+    .chapter-menu button {
+      background: #00b0bc;
+      color: #ffffff;
+      border: none;
+      padding: 6px 10px;
+      font-size: 14px;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background 0.2s;
+    }
+    .chapter-menu button:hover {
+      background: #00a0aa;
+    }
+    .chapter-menu button.active {
+      background: #008a94;
+    }
+
+    .vjs-marker {
+      position: absolute;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      background: #00b0bc;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      z-index: 5;
+      pointer-events: auto;
+      transition: transform 0.2s ease;
+      user-select: none;
+    }
+
+    .vjs-marker:hover {
+      transform: translate(-50%, -50%) scale(1.6);
+    }
+
+    .tooltip {
+      position: absolute;
+      background: #00b0bc;
+      color: white;
+      padding: 4px 8px;
+      font-size: 12px;
+      border-radius: 6px;
+      white-space: nowrap;
+      transform: translate(-50%, -120%);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s;
+      z-index: 6;
+    }
+
+    .vjs-marker:hover .tooltip {
+      opacity: 1;
+    }
+
+    .trademark {
+      font-size: 0.7em;
+      vertical-align: super;
+      line-height: 0;
+    }
+  </style>
+</head>
+<body>
+
+<video id="my-video" class="video-js vjs-default-skin" controls preload="auto" width="900" height="506"
+  poster="Oczyesa_interactive_First_Frame.png" data-setup='{}'>
+  <source src="video.mp4" type="video/mp4" />
+</video>
+
+<div class="chapter-menu">
+  <ul id="chapter-list">
+    <li><button data-time="23">1. Preparing to inject Oczyesa<span class="trademark">®</span></button></li>
+    <li><button data-time="141.7">2. Injecting Oczyesa<span class="trademark">®</span></button></li>
+    <li><button data-time="196.8">3. Remove and dispose of the Oczyesa<span class="trademark">®</span> pre-filled pen</button></li>
+  </ul>
+</div>
+
+<script>
+  const player = videojs('my-video');
+  const chapters = [
+    { label: "Preparing to inject Oczyesa®", time: 23 },
+    { label: "Injecting Oczyesa®", time: 141.7 },
+    { label: "Remove and dispose of the Oczyesa® pre-filled pen", time: 196.8 }
+  ];
+
+  const chapterButtons = Array.from(document.querySelectorAll("#chapter-list button"));
+
+  chapterButtons.forEach(btn => {
+    btn.onclick = () => {
+      const time = parseFloat(btn.dataset.time);
+      player.currentTime(time);
+      player.play();
+    };
+  });
+
+  function highlightCurrentChapter(currentTime) {
+    let activeIndex = 0;
+    for (let i = 0; i < chapters.length; i++) {
+      if (currentTime >= chapters[i].time) {
+        activeIndex = i;
+      }
+    }
+    chapterButtons.forEach((btn, i) => {
+      btn.classList.toggle('active', i === activeIndex);
+    });
+  }
+
+  player.on('timeupdate', () => {
+    highlightCurrentChapter(player.currentTime());
+  });
+
+  player.ready(() => {
+    const duration = player.duration() || 240;
+    const progressControl = player.controlBar.progressControl;
+    const bar = progressControl.seekBar.el();
+
+    chapters.forEach(ch => {
+      const marker = document.createElement('div');
+      marker.className = 'vjs-marker';
+      marker.style.left = (ch.time / duration * 100) + '%';
+
+      const tooltip = document.createElement('div');
+      tooltip.className = 'tooltip';
+      tooltip.innerHTML = ch.label.replace(/®/g, '<span class="trademark">®</span>');
+
+      marker.appendChild(tooltip);
+
+      marker.onclick = () => {
+        player.currentTime(ch.time);
+        player.play();
+      };
+
+      bar.appendChild(marker);
+    });
+  });
+</script>
+
+</body>
+</html>
